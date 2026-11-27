@@ -11,7 +11,7 @@ En effet, pour générer des images nettes, il faudrait complexifier l'architect
 ```
 
 Comme la génération porte sur des images, nous utiliserons des réseaux convolutifs.
-L'encodeur sera un réseau convolutif diminuant progressivement la hauteur et la largeur du tenseur tout en augmentant sa taille. Pour cela, on pourra utiliser la convolution présentée [ici](#cnn:couches-de-convolution). Par contre, contrairement à une tâche de classification, l'objectif est de revenir au même format pour le tenseur de sortie que celui d'entrée. On utilisera alors la **_convolution transposée_** ou **_déconvolution_**. De plus, les valeurs dans le tenseur de sortie doivent être comprises dans l'intervalle [0,1][^niveau_canal]. On utilisera alors la fonction d'activation sigmoïde.
+L'encodeur sera un réseau convolutif diminuant progressivement la hauteur et la largeur du tenseur tout en augmentant sa taille. Pour cela, on pourra utiliser la convolution présentée [ici](#cnn:couches-de-convolution). Par contre, contrairement à une tâche de classification, l'objectif est de revenir au même format pour le tenseur de sortie que celui d'entrée. On utilisera alors l'**_upsampling_**. De plus, les valeurs dans le tenseur de sortie doivent être comprises dans l'intervalle [0,1][^niveau_canal]. On utilisera alors la fonction d'activation sigmoïde.
 
 [^niveau_canal]: Pour chaque canal, la valeur indique le niveau de couleur de chaque pixel.
 
