@@ -21,6 +21,7 @@ m = nn.Conv2d(8, 16, 3, stride=2, padding=1)
 crée une couche de convolution prenant en entrée un tenseur de profondeur 8, retournant un tenseur de profondeur 16. Le noyau utilisé pour la convolution est de taille $3 \times 3$.
 La convolution utilise un stride de 2 et les hauteur et largeur des tenseurs d'entrée et sortie sont identiques avec le padding de 1.
 
+(max-pooling)=
 ## Max-pooling
 
 Pour créer un filtre de max-pooling, on utilise en PyTorch la classe `MaxPool2d` héritant de la classe `torch.nn.Module`. Son constructeur prend en paramètre : 
