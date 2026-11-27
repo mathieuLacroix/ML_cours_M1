@@ -228,10 +228,10 @@ $$
 
 
 
-Maximiser cette vraisemblance revient, à constantes près, à **minimiser l'erreur quadratique moyenne (MSE)** $\|x - \mu_\phi(z)\|^2$ entre l'entrée $x$ et sa reconstruction $\mu_\phi(z)$. 
+Maximiser cette vraisemblance revient, à constantes près, à **minimiser l'erreur quadratique (MSE)** $\|x - \mu_\phi(z)\|^2$ entre l'entrée $x$ et sa reconstruction $\mu_\phi(z)$. 
 
 ```{important}
-La fonction de loss cherche à maximiser le terme de reconstruction tout en minimisant la régularisation KL. Comme le terme de reconstruction est équivalent (à constante près) à l'erreur quadratique moyenne, on utilisera comme loss une somme pondérée de l'erreur quadratique moyenne et de l'opposé de la divergence KL. La loss est alors égale à : 
+La fonction de loss cherche à maximiser le terme de reconstruction tout en minimisant la régularisation KL. Comme le terme de reconstruction est équivalent (à constante près) à l'erreur quadratique, on utilisera comme loss une somme pondérée de l'erreur quadratique et de l'opposé de la divergence KL. La loss est alors égale à : 
 $$
 \|x - \mu_\phi(z)\|^2 + \beta \left(\frac{1}{2} \sum_{j=1}^\ell \left(\sigma_\theta(x)_j^2 + \mu_\theta(x)_j^2 - 1 - \log (\sigma_\theta(x)_j^2)\right)\right)
 $$
