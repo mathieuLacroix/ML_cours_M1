@@ -143,7 +143,7 @@ L'entraînement consiste à maximiser l'ELBO, donc il devient :
 
 ```{math}
 :label: eq_training_VAE
-\argmax_{\theta,\phi} \sum_{i=1}^n \mathbb{E}_{z \sim q_\theta(z\vert x)}\left[\log \left(p_\phi(x \vert z)\right )\right] - KL(q_\theta(z\vert x) \parallel p(z))
+\argmax_{\theta,\phi} \sum_{i=1}^n \mathbb{E}_{z \sim q_\theta(z\vert x^i)}\left[\log \left(p_\phi(x^i \vert z)\right )\right] - KL(q_\theta(z\vert x^i) \parallel p(z))
 
 ```
 Le premier terme de l'ELBO est un terme de **reconstruction** : il pousse le modèle à bien reconstruire $x$ à partir d'un $z$ échantillonné selon $q_\theta$. Le second terme est un terme de **régularisation** : la [divergence de Kullback-Leibler](#divergenceKL) mesure la dissimilarité entre $q_\theta(z\vert x)$ et le prior $p(z)$, et empêche l'encodeur de s'éloigner arbitrairement de $\mathcal{N}(0, I_\ell)$.
@@ -165,7 +165,8 @@ $$
 ELBO(\theta, \phi) &=& \mathbb{E}_{z \sim q_\theta(z\vert x)}\left[\log \left(\frac{p(z)}{q_\theta(z \vert x)}p_\phi(x \vert z)\right)\right]\\ 
 & = &      \mathbb{E}_{z \sim q_\theta(z\vert x)}\left[\log \left(\frac{p(x)p_\phi(z \vert x)}{q_\theta(z \vert x)}\right)\right] \\
  & = &  \mathbb{E}_{z \sim q_\theta(z\vert x)}\left[\log \left(p_\phi(x)\right )\right] + \mathbb{E}_{z \sim q_\theta(z\vert x)}\left[\log \left(\frac{p(x \vert z)}{q_\theta(z \vert x)}\right)\right]\\
- &=& \mathbb{E}_{z \sim q_\theta(z\vert x)}\left[\log \left(p_\phi(x)\right )\right] - KL(q_\theta(z\vert x) \parallel p(z\vert x))
+ &=& \mathbb{E}_{z \sim q_\theta(z\vert x)}\left[\log \left(p_\phi(x)\right )\right] - KL(q_\theta(z\vert x) \parallel p(z\vert x))\\
+  &=& \log \left(p_\phi(x)\right ) - KL(q_\theta(z\vert x) \parallel p(z\vert x))
 \end{array}
 $$
 Cela signifie que maximiser l'ELBO revient à maximiser la log vraisemblance de $x$ tout en minimisant la divergence  de l'approximation $q_\theta(z\vert x)$ par rapport à la distribution $p(z\vert x)$.
@@ -189,15 +190,15 @@ KL\big(\mathcal{N}(\mu_1, \Sigma_1) \parallel \mathcal{N}(\mu_2, \Sigma_2)\big) 
 
 
 Comme $q_\theta(z\vert x) = \mathcal{N}\left(\mu_\theta(x),Diag(\sigma_\theta(x)^2)\right)$ et $p = \mathcal{N}\left(0,I_\ell\right)$, pour calculer $KL\big(q_\theta(z\vert x) \parallel p(z)\big)$, on peut simplifier [](#eq:divKL_lois_normales) car [^fn:notationmu_theta_i]:
-* $tr(\Sigma_2^{-1}\Sigma_1) = tr(\Sigma_1) = \sum_{i = 1}^\ell \sigma_\theta(x)_i^2$,
-* $(\mu_2 - \mu_1)^\top \Sigma_2^{-1} (\mu_2 - \mu_1) = - \sum_{i = 1}^\ell \mu_\theta(x)_i$
-* $\log\left(\frac{\det \Sigma_2}{\det \Sigma_1}\right) = - \sum_{i = 1}^\ell \log(\sigma_\theta(x)_i^2)$.
+* $tr(\Sigma_2^{-1}\Sigma_1) = tr(\Sigma_1) = \sum_{j = 1}^\ell \sigma_\theta(x)_j^2$,
+* $(\mu_2 - \mu_1)^\top \Sigma_2^{-1} (\mu_2 - \mu_1) = - \sum_{j = 1}^\ell \mu_\theta(x)_j$
+* $\log\left(\frac{\det \Sigma_2}{\det \Sigma_1}\right) = - \sum_{j = 1}^\ell \log(\sigma_\theta(x)_j^2)$.
 
 [^fn:notationmu_theta_i]: Les notations $\mu_\theta(x)_i$ et $\sigma_\theta(x)_i$ correspondent respectivement aux $i^\text{eme}$ composantes des vecteurs $\mu_\theta(x)$ et $\sigma_\theta(x)$.
 
 On obtient alors : 
 $$
-KL\big(q_\theta(z\vert x) \parallel p(z)\big) = \frac{1}{2} \sum_{i=1}^\ell \left(\sigma_\theta(x)_i^2 + \mu_\theta(x)_i^2 - 1 - \log (\sigma_\theta(x)_i^2)\right)
+KL\big(q_\theta(z\vert x) \parallel p(z)\big) = \frac{1}{2} \sum_{j=1}^\ell \left(\sigma_\theta(x)_j^2 + \mu_\theta(x)_j^2 - 1 - \log (\sigma_\theta(x)_j^2)\right)
 $$
 
 Ce terme s'évalue en **une seule passe** à partir des sorties de l'encodeur, il est différentiable par rapport à $\theta$, et ne nécessite aucune estimation Monte-Carlo.
@@ -232,7 +233,7 @@ Maximiser cette vraisemblance revient, à constantes près, à **minimiser l'err
 ```{important}
 La fonction de loss cherche à maximiser le terme de reconstruction tout en minimisant la régularisation KL. Comme le terme de reconstruction est équivalent (à constante près) à l'erreur quadratique moyenne, on utilisera comme loss une somme pondérée de l'erreur quadratique moyenne et de l'opposé de la divergence KL. La loss est alors égale à : 
 $$
-\|x - \mu_\phi(z)\|^2 + \beta \left(\frac{1}{2} \sum_{i=1}^\ell \left(\sigma_\theta(x)_i^2 + \mu_\theta(x)_i^2 - 1 - \log (\sigma_\theta(x)_i^2)\right)\right)
+\|x - \mu_\phi(z)\|^2 + \beta \left(\frac{1}{2} \sum_{j=1}^\ell \left(\sigma_\theta(x)_j^2 + \mu_\theta(x)_j^2 - 1 - \log (\sigma_\theta(x)_j^2)\right)\right)
 $$
 où la pondération $\beta$ est un hyperparamètre.
 ```
