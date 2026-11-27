@@ -79,11 +79,16 @@ t5 = torch.tensor([[1, 2, 3], [4, 5, 6], [7, 8, 9]])
 
 ### Dimensions d'un tenseur
 
-On peut récupérer la *forme* d'un tenseur, c'est-à-dire le nombre de dimensions et la taille dans chaque dimension du tenseur en utilisant la méthode `size`.
+On peut récupérer la *forme* d'un tenseur, c'est-à-dire le nombre de dimensions et la taille dans chaque dimension du tenseur en utilisant la méthode `size`. Il est aussi possible de récupérer directement la taille d'une dimension en passant en paramètre la dimension dans `size`.
 
 ```{code} python
-print(t1.size()) 
+print(t1.size())  # affiche torch.Size([2, 3])
+print(t1.size(0)) # affiche 2
+print(t1.size(1)) # affiche 3
 ```
+
+
+
 
 ````{hint}
 On peut utiliser la méthode `size` pour créer un tenseur de la même forme qu'un autre. Par exemple, pour créer un tenseur aléatoire de même forme (même nombre de dimensions et même taille dans chaque dimension) que `t1`, on peut faire 
